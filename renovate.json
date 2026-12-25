@@ -1,0 +1,35 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "regexManagers": [
+    {
+      "description": "Track OpenVPN stable releases published on GitHub",
+      "fileMatch": ["^Dockerfile$"],
+      "matchStrings": ["ARG OPENVPN_VERSION=(?<currentValue>[^\\s]+)"],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "OpenVPN/openvpn",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Only consider clean X.Y.Z OpenVPN releases",
+      "matchDepNames": ["OpenVPN/openvpn"],
+      "allowedVersions": "/^\\d+\\.\\d+\\.\\d+$/"
+    },
+    {
+      "description": "Auto-merge OpenVPN patch bumps (bugfix releases); minor and major stay manual",
+      "matchDepNames": ["OpenVPN/openvpn"],
+      "matchUpdateTypes": ["patch"],
+      "automerge": true,
+      "platformAutomerge": true
+    }
+  ],
+  "prHourlyLimit": 0,
+  "prConcurrentLimit": 0,
+  "branchConcurrentLimit": 0,
+  "commitHourlyLimit": 0
+}
